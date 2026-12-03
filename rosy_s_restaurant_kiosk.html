@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rosy's Restaurant Kiosk</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for pleasant UI sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Century Gothic"', 'CenturyGothic', 'AppleGothic', '"URW Gothic L"', 'sans-serif'],
+                        display: ['"Century Gothic"', 'CenturyGothic', 'AppleGothic', '"URW Gothic L"', 'sans-serif'],
+                    },
+                    colors: {
+                        rosy: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                        },
+                        cream: '#fffaf9'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Apply Century Gothic font globally across all elements */
+        *, *::before, *::after {
+            font-family: 'Century Gothic', CenturyGothic, AppleGothic, 'URW Gothic L', sans-serif !important;
+        }
+        /* Custom subtle scrollbars for kiosk panels */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff1f2;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fda4af;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #fb7185;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-cream text-slate-800 antialiased selection:bg-rosy-200 selection:text-rosy-900 min-h-screen flex flex-col">
+
+    <!-- Welcome Overlay Screen: "For Here or To Go?" -->
+    <div id="welcome-overlay" class="fixed inset-0 z-50 bg-gradient-to-br from-rosy-600/95 via-rose-500/95 to-rosy-700/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl p-6 sm:p-10 text-center border-4 border-rosy-200 animate-pop">
+            <div class="w-24 h-24 rounded-full bg-rosy-50 border-4 border-rosy-300 flex items-center justify-center overflow-hidden shadow-lg shadow-rosy-200 mx-auto mb-4">
+                <img src="image_d7ce4b.jpg" alt="Rosy's Restaurant Chef Logo" onerror="handleImageError(this, '👩‍🍳')" class="w-full h-full object-cover object-top" />
+            </div>
+            <span class="inline-block bg-rosy-100 text-rosy-700 text-xs font-bold uppercase tracking-widest px-3.5 py-1 rounded-full mb-2">
+                Welcome to Rosy's Restaurant
+            </span>
+            <h2 class="font-extrabold text-2xl sm:text-4xl text-slate-900 tracking-tight">
+                For Here or To Go?
+            </h2>
+            <p class="text-slate-500 text-sm sm:text-base mt-2 max-w-md mx-auto">
+                Please choose how you would like to enjoy your meal today.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mt-7">
+                <!-- For Here Button -->
+                <button onclick="chooseInitialDining('For Here')" class="group bg-rosy-50 hover:bg-rosy-500 border-2 border-rosy-200 hover:border-rosy-600 rounded-3xl p-6 sm:p-8 transition-all duration-200 flex flex-col items-center justify-center gap-3 shadow-sm hover:shadow-xl hover:-translate-y-1 active:scale-95">
+                    <div class="w-16 h-16 rounded-2xl bg-white text-4xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                        🍽️
+                    </div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-rosy-700 group-hover:text-white">
+                        For Here
+                    </div>
+                    <div class="text-xs sm:text-sm font-semibold text-slate-500 group-hover:text-rosy-100">
+                        Eat inside Rosy's Restaurant
+                    </div>
+                </button>
+
+                <!-- To Go Button -->
+                <button onclick="chooseInitialDining('To Go')" class="group bg-amber-50/70 hover:bg-rosy-500 border-2 border-amber-200 hover:border-rosy-600 rounded-3xl p-6 sm:p-8 transition-all duration-200 flex flex-col items-center justify-center gap-3 shadow-sm hover:shadow-xl hover:-translate-y-1 active:scale-95">
+                    <div class="w-16 h-16 rounded-2xl bg-white text-4xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                        🛍️
+                    </div>
+                    <div class="text-xl sm:text-2xl font-extrabold text-slate-800 group-hover:text-white">
+                        To Go
+                    </div>
+                    <div class="text-xs sm:text-sm font-semibold text-slate-500 group-hover:text-rosy-100">
+                        Packed fresh for takeout
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Kiosk Header -->
+    <header class="bg-white border-b border-rosy-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-rosy-50 border-2 border-rosy-200 flex items-center justify-center overflow-hidden shadow-md shadow-rosy-100 shrink-0">
+                    <img src="image_d7ce4b.jpg" alt="Rosy's Restaurant Logo" onerror="handleImageError(this, '👩‍🍳')" class="w-full h-full object-cover object-top" />
+                </div>
+                <div>
+                    <h1 class="font-display font-black text-xl sm:text-2xl tracking-tight text-rosy-600 leading-none">
+                        Rosy's Restaurant
+                    </h1>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">Self-Service Touch Kiosk</p>
+                </div>
+            </div>
+
+            <!-- For Here / To Go Toggle & Mobile Cart Button -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-rosy-50 p-1 rounded-2xl border border-rosy-200 flex items-center" role="group" aria-label="Dining Option">
+                    <button id="btn-for-here" onclick="setDiningMode('For Here')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-rosy-500 text-white shadow-sm">
+                        🍽️ For Here
+                    </button>
+                    <button id="btn-to-go" onclick="setDiningMode('To Go')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-rosy-700 hover:bg-rosy-100">
+                        🛍️ To Go
+                    </button>
+                </div>
+
+                <!-- Mobile Cart Button (Visible on smaller screens) -->
+                <button onclick="scrollToCart()" class="lg:hidden relative bg-rosy-600 hover:bg-rosy-700 text-white px-4 py-2.5 rounded-2xl font-bold text-sm flex items-center gap-2 shadow-md transition active:scale-95">
+                    <span>Order</span>
+                    <span id="mobile-cart-badge" class="bg-white text-rosy-600 text-xs font-black px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Kiosk Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left/Center Section: Category Filters & 12-Item Menu Grid -->
+        <section class="lg:col-span-8 flex flex-col gap-5">
+            
+            <!-- Category Filter Bar & Search -->
+            <div class="bg-white p-3 sm:p-4 rounded-3xl border border-rosy-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2" id="category-tabs">
+                    <button onclick="setCategory('all')" data-cat="all" class="cat-btn active px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-rosy-500 text-white shadow-sm">
+                        All (18)
+                    </button>
+                    <button onclick="setCategory('drinks')" data-cat="drinks" class="cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-rosy-50 text-rosy-700 hover:bg-rosy-100">
+                        🥤 Drinks (6)
+                    </button>
+                    <button onclick="setCategory('food')" data-cat="food" class="cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-rosy-50 text-rosy-700 hover:bg-rosy-100">
+                        🍔 Food (10)
+                    </button>
+                    <button onclick="setCategory('desserts')" data-cat="desserts" class="cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-rosy-50 text-rosy-700 hover:bg-rosy-100">
+                        🍰 Desserts (2)
+                    </button>
+                </div>
+
+                <!-- Quick Search Input -->
+                <div class="relative w-full sm:w-48">
+                    <input type="text" id="search-input" oninput="renderMenu()" placeholder="Search menu..." class="w-full pl-9 pr-4 py-2 bg-rosy-50/70 border border-rosy-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-rosy-400 focus:bg-white transition">
+                    <svg class="w-4 h-4 text-rosy-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 18-Item Menu Grid -->
+            <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <!-- Cards dynamically injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- Right Section: Live Order Cart Sidebar -->
+        <aside id="cart-section" class="lg:col-span-4 bg-white rounded-3xl border border-rosy-100 shadow-lg shadow-rosy-100/40 sticky top-24 flex flex-col overflow-hidden">
+            <!-- Cart Header -->
+            <div class="bg-gradient-to-r from-rosy-500 to-rosy-600 px-5 py-4 text-white flex items-center justify-between">
+                <div>
+                    <h2 class="font-display font-extrabold text-lg flex items-center gap-2">
+                        <span>Your Order</span>
+                        <span id="cart-count-pill" class="bg-white/20 text-white text-xs px-2.5 py-0.5 rounded-full font-bold">0 items</span>
+                    </h2>
+                    <p class="text-xs text-rosy-100 mt-0.5">Order Type: <strong id="cart-dining-mode">For Here</strong></p>
+                </div>
+                <button onclick="clearCart()" id="btn-clear-cart" class="hidden text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl font-semibold transition">
+                    Clear All
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="p-4 max-h-[380px] overflow-y-auto flex flex-col gap-3 min-h-[220px]">
+                <!-- Empty Cart Placeholder -->
+                <div id="empty-cart-state" class="my-auto py-8 text-center flex flex-col items-center justify-center text-slate-400">
+                    <div class="w-16 h-16 rounded-full bg-rosy-50 flex items-center justify-center text-3xl mb-3">
+                        🛒
+                    </div>
+                    <p class="font-bold text-slate-600 text-sm">Your tray is empty</p>
+                    <p class="text-xs text-slate-400 mt-1 max-w-[200px]">Tap any delicious item on the left to add it to your order.</p>
+                </div>
+            </div>
+
+            <!-- Cart Totals & Checkout Footer -->
+            <div class="border-t border-rosy-100 bg-rosy-50/40 p-5 flex flex-col gap-3">
+                <div class="space-y-1.5 text-sm">
+                    <div class="flex justify-between text-slate-500">
+                        <span>Subtotal</span>
+                        <span id="summary-subtotal" class="font-semibold text-slate-700">NT$0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500">
+                        <span>Service & Tax (5%)</span>
+                        <span id="summary-tax" class="font-semibold text-slate-700">NT$0</span>
+                    </div>
+                    <div class="border-t border-rosy-200/70 pt-2 flex justify-between items-center text-base sm:text-lg font-display font-black text-slate-900">
+                        <span>Total</span>
+                        <span id="summary-total" class="text-rosy-600 text-xl">NT$0</span>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selector: By Cash or By Card -->
+                <div class="pt-1">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Payment Method</label>
+                    <div class="grid grid-cols-2 gap-2" role="group" aria-label="Payment Option">
+                        <button type="button" id="btn-pay-cash" onclick="setPaymentMethod('By Cash')" class="py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border-2 border-rosy-500 bg-rosy-500 text-white shadow-sm transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                            <span>💵</span>
+                            <span>By Cash</span>
+                        </button>
+                        <button type="button" id="btn-pay-card" onclick="setPaymentMethod('By Card')" class="py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border-2 border-rosy-200 bg-white text-rosy-700 hover:bg-rosy-50 transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                            <span>💳</span>
+                            <span>By Card</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="btn-place-order" onclick="placeOrder()" disabled class="w-full py-3.5 px-6 rounded-2xl font-display font-extrabold text-base text-white bg-gradient-to-r from-rosy-500 to-rosy-600 hover:from-rosy-600 hover:to-rosy-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-rosy-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span>Place Order</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+        <div class="bg-slate-900/95 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-semibold">
+            <span id="toast-icon">✅</span>
+            <span id="toast-text">Added to order!</span>
+        </div>
+    </div>
+
+    <!-- Order Confirmation & Receipt Modal -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-pop border border-rosy-100">
+            <!-- Top Success Header with "Here you are." -->
+            <div class="bg-gradient-to-br from-rosy-500 to-rose-600 p-6 text-center text-white relative">
+                <div class="inline-flex items-center gap-2 bg-white text-rosy-600 px-5 py-2 rounded-full shadow-lg mb-3">
+                    <span class="text-xl">😊</span>
+                    <span class="font-extrabold text-lg sm:text-xl tracking-tight">"Here you are."</span>
+                </div>
+                <h3 class="font-display font-black text-xl sm:text-2xl">Order Confirmed!</h3>
+                <p class="text-rosy-100 text-xs sm:text-sm mt-1">Thank you for ordering at Rosy's Restaurant</p>
+                
+                <div class="mt-4 inline-flex items-center gap-3 bg-white/15 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/25">
+                    <div class="text-left">
+                        <div class="text-[10px] uppercase tracking-wider text-rosy-100 font-bold">Order Number</div>
+                        <div id="receipt-order-num" class="font-display font-black text-xl leading-tight">#104</div>
+                    </div>
+                    <div class="h-7 w-px bg-white/25"></div>
+                    <div class="text-left">
+                        <div class="text-[10px] uppercase tracking-wider text-rosy-100 font-bold">Order Type</div>
+                        <div id="receipt-badge-mode" class="font-display font-extrabold text-sm leading-tight">For Here</div>
+                    </div>
+                    <div class="h-7 w-px bg-white/25"></div>
+                    <div class="text-left">
+                        <div class="text-[10px] uppercase tracking-wider text-rosy-100 font-bold">Payment</div>
+                        <div id="receipt-badge-payment" class="font-display font-extrabold text-sm leading-tight">By Cash</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Itemized Receipt Body -->
+            <div class="p-6">
+                <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 pb-2 border-b border-dashed border-slate-200">
+                    <span>Receipt (<span id="receipt-mode">For Here</span> • <span id="receipt-payment">By Cash</span>)</span>
+                    <span id="receipt-time">12:00 PM</span>
+                </div>
+
+                <div id="receipt-items" class="py-3 max-h-48 overflow-y-auto space-y-2.5 text-sm border-b border-dashed border-slate-200">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <div class="pt-3 space-y-1 text-sm">
+                    <div class="flex justify-between text-slate-500">
+                        <span>Subtotal</span>
+                        <span id="receipt-subtotal">NT$0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500">
+                        <span>Service & Tax (5%)</span>
+                        <span id="receipt-tax">NT$0</span>
+                    </div>
+                    <div class="flex justify-between font-display font-black text-lg text-slate-900 pt-1">
+                        <span>Total Paid</span>
+                        <span id="receipt-total" class="text-rosy-600">NT$0</span>
+                    </div>
+                </div>
+
+                <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="speakAmerican('Here you are. Thank you for ordering at Rosy\'s Restaurant!')" class="py-3 px-4 rounded-2xl font-bold text-sm text-rosy-700 bg-rosy-50 hover:bg-rosy-100 border border-rosy-200 transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <span>🔊</span>
+                        <span>Replay Voice</span>
+                    </button>
+                    <button onclick="startNewOrder()" class="py-3 px-4 rounded-2xl font-extrabold text-sm text-white bg-rosy-600 hover:bg-rosy-700 shadow-md shadow-rosy-200 transition active:scale-95">
+                        Start New Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // 1. Complete 12-Item Rosy Restaurant Menu Dataset with NTD (NT$) Prices & PNG Visuals
+        const MENU_ITEMS = [
+            {
+                id: 1,
+                name: "juice",
+                category: "drinks",
+                price: 65,
+                emoji: "🧃",
+                bgAccent: "bg-amber-50",
+                image: "https://img.magnific.com/free-psd/refreshing-glass-orange-juice-with-fruit_191095-77582.jpg?semt=ais_hybrid&w=740&q=80"
+            },
+            {
+                id: 2,
+                name: "milk",
+                category: "drinks",
+                price: 50,
+                emoji: "🥛",
+                bgAccent: "bg-sky-50",
+                image: "https://png.pngtree.com/png-vector/20250725/ourlarge/pngtree-glass-of-milk-and-milk-bottle-png-image_16854204.webp"
+            },
+            {
+                id: 3,
+                name: "tea",
+                category: "drinks",
+                price: 45,
+                emoji: "🍵",
+                bgAccent: "bg-emerald-50",
+                image: "https://static.vecteezy.com/system/resources/previews/053/717/679/non_2x/hot-tea-in-clear-glass-cup-free-png.png"
+            },
+            {
+                id: 4,
+                name: "water",
+                category: "drinks",
+                price: 30,
+                emoji: "💧",
+                bgAccent: "bg-cyan-50",
+                image: "https://static.vecteezy.com/system/resources/thumbnails/049/350/224/small/a-glass-of-water-isolated-on-transparent-background-png.png"
+            },
+            {
+                id: 5,
+                name: "bubble tea",
+                category: "drinks",
+                price: 75,
+                emoji: "🧋",
+                bgAccent: "bg-orange-50",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoCXC73F9ch1_pPOPVY-6QAhPHxsowFHO_F5wLKUQ2NA&s=10"
+            },
+            {
+                id: 6,
+                name: "hot chocolate",
+                category: "drinks",
+                price: 85,
+                emoji: "☕",
+                bgAccent: "bg-amber-100/60",
+                image: "https://static.vecteezy.com/system/resources/previews/065/983/360/non_2x/hot-chocolate-with-marshmallows-in-brown-mug-drink-beverage-sweet-treat-isolated-on-transparent-background-png.png"
+            },
+            {
+                id: 7,
+                name: "cake",
+                category: "desserts",
+                price: 120,
+                emoji: "🎂",
+                bgAccent: "bg-rose-50",
+                image: "https://static.vecteezy.com/system/resources/previews/055/389/491/non_2x/delicious-chocolate-birthday-cake-with-candle-perfect-for-celebrations-and-special-occasions-on-a-transparent-background-chocolate-birthday-cake-isolated-on-transparent-background-free-png.png"
+            },
+            {
+                id: 8,
+                name: "ice cream",
+                category: "desserts",
+                price: 90,
+                emoji: "🍨",
+                bgAccent: "bg-pink-50",
+                image: "https://png.pngtree.com/png-vector/20250206/ourmid/pngtree-white-cup-with-scoops-ice-cream-isolated-on-transparent-background-png-image_15399982.png"
+            },
+            {
+                id: 9,
+                name: "pizza",
+                category: "food",
+                price: 280,
+                emoji: "🍕",
+                bgAccent: "bg-red-50",
+                image: "https://static.vecteezy.com/system/resources/previews/050/704/900/non_2x/pepperoni-pizza-isolated-on-transparent-background-png.png"
+            },
+            {
+                id: 10,
+                name: "rice",
+                category: "food",
+                price: 35,
+                emoji: "🍚",
+                bgAccent: "bg-stone-100",
+                image: "https://png.pngtree.com/png-clipart/20241108/original/pngtree-uncooked-rice-in-a-wooden-bowl-with-transparent-background-png-image_16775938.png"
+            },
+            {
+                id: 11,
+                name: "soup",
+                category: "food",
+                price: 95,
+                emoji: "🍲",
+                bgAccent: "bg-orange-50",
+                image: "https://static.vecteezy.com/system/resources/previews/054/720/993/non_2x/creamy-tomato-soup-in-bowl-on-transparent-background-png.png"
+            },
+            {
+                id: 12,
+                name: "fried chicken",
+                category: "food",
+                price: 190,
+                emoji: "🍗",
+                bgAccent: "bg-yellow-50",
+                image: "https://png.pngtree.com/png-vector/20240123/ourmid/pngtree-fried-chicken-in-red-bucket-3d-realistic-png-side-view-png-image_11461072.png"
+            },
+            {
+                id: 13,
+                name: "hamburger",
+                category: "food",
+                price: 130,
+                emoji: "🍔",
+                bgAccent: "bg-amber-50",
+                image: "https://png.pngtree.com/png-vector/20240715/ourmid/pngtree-hamburger-png-image_13094305.png"
+            },
+            {
+                id: 14,
+                name: "sandwich",
+                category: "food",
+                price: 95,
+                emoji: "🥪",
+                bgAccent: "bg-lime-50",
+                image: "https://png.pngtree.com/png-clipart/20241121/original/pngtree-sandwich-png-image_17276289.png"
+            },
+            {
+                id: 15,
+                name: "dumplings",
+                category: "food",
+                price: 85,
+                emoji: "🥟",
+                bgAccent: "bg-orange-50",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiDjBl9X3ca0F2wKXgv6WTuholAPGLIEnywfJKfFDv9A&s=10"
+            },
+            {
+                id: 16,
+                name: "noodles",
+                category: "food",
+                price: 110,
+                emoji: "🍜",
+                bgAccent: "bg-yellow-50",
+                image: "https://static.vecteezy.com/system/resources/previews/051/125/508/non_2x/delicious-fried-noodles-isolated-on-transparent-background-png.png"
+            },
+            {
+                id: 17,
+                name: "French fries",
+                category: "food",
+                price: 65,
+                emoji: "🍟",
+                bgAccent: "bg-amber-100/70",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT__7noCDyi7pJEHS_tIAc3covJVLAa7Y7Dr8PFH5ZY6Qroz4OM2XtHZGc&s=10"
+            },
+            {
+                id: 18,
+                name: "hot dog",
+                category: "food",
+                price: 75,
+                emoji: "🌭",
+                bgAccent: "bg-red-50",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzHcaWa9HVzWptu7wt17xri9M2EOTypPDIEKrI1coL6w&s=10"
+            }
+        ];
+
+        // Application State
+        let currentCategory = "all";
+        let diningMode = "For Here";
+        let paymentMethod = "By Cash";
+        let cart = {}; // { itemId: quantity }
+        let orderCounter = Math.floor(100 + Math.random() * 800);
+        let toastTimeout = null;
+        let americanVoice = null;
+
+        // Load & select best available American English (en-US) AI voice
+        function loadAmericanVoice() {
+            if (!("speechSynthesis" in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices.length) return;
+
+            const preferredNames = [
+                "Google US English",
+                "Microsoft Jenny Online (Natural)",
+                "Microsoft Aria Online (Natural)",
+                "Samantha",
+                "Ava",
+                "Zira",
+                "David"
+            ];
+
+            for (const name of preferredNames) {
+                const match = voices.find(v => v.name.includes(name) && v.lang.startsWith("en"));
+                if (match) {
+                    americanVoice = match;
+                    return;
+                }
+            }
+            americanVoice = voices.find(v => v.lang === "en-US") || voices.find(v => v.lang.startsWith("en-US")) || null;
+        }
+
+        if ("speechSynthesis" in window) {
+            loadAmericanVoice();
+            window.speechSynthesis.onvoiceschanged = loadAmericanVoice;
+        }
+
+        // Speak text aloud using the selected AI American Voice
+        function speakAmerican(text, rate = 0.95) {
+            try {
+                if ("speechSynthesis" in window) {
+                    window.speechSynthesis.cancel();
+                    if (!americanVoice) loadAmericanVoice();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = "en-US";
+                    if (americanVoice) {
+                        utterance.voice = americanVoice;
+                    }
+                    utterance.rate = rate;
+                    utterance.pitch = 1.05;
+                    window.speechSynthesis.speak(utterance);
+                }
+            } catch (err) {
+                console.warn("Speech synthesis unavailable:", err);
+            }
+        }
+
+        // Sound Synthesizer (Tone.js) for subtle tactile kiosk feedback
+        function playChime(type = "add") {
+            try {
+                if (typeof Tone !== "undefined") {
+                    if (Tone.context.state !== "running") {
+                        Tone.start();
+                    }
+                    const synth = new Tone.Synth({
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.01, decay: 0.12, sustain: 0, release: 0.1 }
+                    }).toDestination();
+                    synth.volume.value = -14;
+
+                    if (type === "add") {
+                        synth.triggerAttackRelease("C6", "16n");
+                    } else if (type === "remove") {
+                        synth.triggerAttackRelease("G4", "16n");
+                    } else if (type === "order") {
+                        synth.triggerAttackRelease("E5", "16n");
+                        setTimeout(() => synth.triggerAttackRelease("G5", "16n"), 90);
+                        setTimeout(() => synth.triggerAttackRelease("C6", "8n"), 180);
+                    }
+                }
+            } catch (e) {
+                // Fail silently if audio context is restricted
+            }
+        }
+
+        // Text-to-Speech Pronunciation for each English menu word
+        function speakWord(event, word) {
+            event.stopPropagation();
+            showToast("🔊", `Pronouncing "${word}"`);
+            speakAmerican(word, 0.9);
+        }
+
+        // Image Error Fallback Handler (renders high-clarity large emoji badge if external PNG fails)
+        function handleImageError(imgEl, emoji) {
+            const fallback = document.createElement("span");
+            fallback.className = "text-4xl sm:text-5xl select-none";
+            fallback.textContent = emoji;
+            imgEl.replaceWith(fallback);
+        }
+
+        // Initial Welcome Overlay Selection ("For Here" or "To Go")
+        function chooseInitialDining(mode) {
+            setDiningMode(mode, false);
+            const overlay = document.getElementById("welcome-overlay");
+            overlay.classList.add("hidden");
+            playChime("add");
+            speakAmerican(`Welcome to Rosy's Restaurant! Ordering ${mode.toLowerCase()}.`);
+        }
+
+        // Set Dining Option (For Here vs To Go)
+        function setDiningMode(mode, announce = true) {
+            diningMode = mode;
+            const btnForHere = document.getElementById("btn-for-here");
+            const btnToGo = document.getElementById("btn-to-go");
+            document.getElementById("cart-dining-mode").textContent = mode;
+
+            if (mode === "For Here") {
+                btnForHere.className = "px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-rosy-500 text-white shadow-sm";
+                btnToGo.className = "px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-rosy-700 hover:bg-rosy-100";
+            } else {
+                btnToGo.className = "px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-rosy-500 text-white shadow-sm";
+                btnForHere.className = "px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-rosy-700 hover:bg-rosy-100";
+            }
+            if (announce) {
+                playChime("add");
+                speakAmerican(mode);
+            }
+        }
+
+        // Set Payment Option (By Cash vs By Card)
+        function setPaymentMethod(method) {
+            paymentMethod = method;
+            const btnCash = document.getElementById("btn-pay-cash");
+            const btnCard = document.getElementById("btn-pay-card");
+
+            if (method === "By Cash") {
+                btnCash.className = "py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border-2 border-rosy-500 bg-rosy-500 text-white shadow-sm transition-all flex items-center justify-center gap-1.5 active:scale-95";
+                btnCard.className = "py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border-2 border-rosy-200 bg-white text-rosy-700 hover:bg-rosy-50 transition-all flex items-center justify-center gap-1.5 active:scale-95";
+            } else {
+                btnCard.className = "py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border-2 border-rosy-500 bg-rosy-500 text-white shadow-sm transition-all flex items-center justify-center gap-1.5 active:scale-95";
+                btnCash.className = "py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border-2 border-rosy-200 bg-white text-rosy-700 hover:bg-rosy-50 transition-all flex items-center justify-center gap-1.5 active:scale-95";
+            }
+            playChime("add");
+            speakAmerican(`Pay ${method.toLowerCase()}`);
+        }
+
+        // Set Category Filter
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll(".cat-btn").forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = "cat-btn active px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-rosy-500 text-white shadow-sm";
+                } else {
+                    btn.className = "cat-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all bg-rosy-50 text-rosy-700 hover:bg-rosy-100";
+                }
+            });
+            renderMenu();
+        }
+
+        // Render the 12-Item Menu Grid
+        function renderMenu() {
+            const grid = document.getElementById("menu-grid");
+            const query = document.getElementById("search-input").value.trim().toLowerCase();
+
+            const filtered = MENU_ITEMS.filter(item => {
+                const matchesCat = currentCategory === "all" || item.category === currentCategory;
+                const matchesSearch = item.name.toLowerCase().includes(query) || String(item.id) === query;
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-rosy-100">
+                        <div class="text-4xl mb-2">🔍</div>
+                        <p class="font-bold text-slate-700">No matching menu items</p>
+                        <p class="text-xs text-slate-400 mt-1">Try clearing your search or switching categories.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const qty = cart[item.id] || 0;
+                return `
+                    <div class="group bg-white rounded-3xl border ${qty > 0 ? 'border-rosy-400 ring-2 ring-rosy-200' : 'border-rosy-100'} p-3.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between relative">
+                        
+                        <!-- Top Row: Number Badge (1-12) & Pronunciation Speaker Button -->
+                        <div class="flex items-center justify-between z-10 mb-2">
+                            <span class="w-7 h-7 rounded-xl bg-emerald-500 text-white font-display font-black text-xs flex items-center justify-center shadow-sm">
+                                ${item.id}
+                            </span>
+                            <button onclick="speakWord(event, '${item.name}')" title="Listen to pronunciation" aria-label="Pronounce ${item.name}" class="w-8 h-8 rounded-full bg-rosy-50 hover:bg-rosy-500 text-rosy-600 hover:text-white flex items-center justify-center transition-colors shadow-xs">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Item PNG Visual Container -->
+                        <div onclick="addToCart(${item.id})" class="cursor-pointer ${item.bgAccent} rounded-2xl h-32 sm:h-36 flex items-center justify-center p-3 overflow-hidden relative">
+                            <img 
+                                src="${item.image}" 
+                                alt="${item.name}" 
+                                loading="lazy"
+                                onerror="handleImageError(this, '${item.emoji}')"
+                                class="max-h-full max-w-full object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-300"
+                            />
+                        </div>
+
+                        <!-- Item Name & NTD Price -->
+                        <div class="mt-3 text-center">
+                            <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-800 leading-tight capitalize">
+                                ${item.name}
+                            </h3>
+                            <p class="font-bold text-rosy-600 text-sm sm:text-base mt-0.5">
+                                NT$${item.price}
+                            </p>
+                        </div>
+
+                        <!-- Add to Order / Quantity Stepper Controls -->
+                        <div class="mt-3">
+                            ${qty === 0 ? `
+                                <button onclick="addToCart(${item.id})" class="w-full py-2.5 px-3 rounded-2xl bg-rosy-50 hover:bg-rosy-500 text-rosy-700 hover:text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 active:scale-95">
+                                    <span>+ Add to Order</span>
+                                </button>
+                            ` : `
+                                <div class="flex items-center justify-between bg-rosy-500 text-white rounded-2xl p-1 shadow-sm">
+                                    <button onclick="updateQuantity(${item.id}, -1)" aria-label="Decrease quantity" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 font-black text-base flex items-center justify-center transition active:scale-90">
+                                        −
+                                    </button>
+                                    <span class="font-display font-black text-sm px-2">${qty}</span>
+                                    <button onclick="updateQuantity(${item.id}, 1)" aria-label="Increase quantity" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 font-black text-base flex items-center justify-center transition active:scale-90">
+                                        +
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Add Item to Order Cart
+        function addToCart(itemId) {
+            cart[itemId] = (cart[itemId] || 0) + 1;
+            const item = MENU_ITEMS.find(i => i.id === itemId);
+            playChime("add");
+            speakAmerican(item.name, 0.95);
+            showToast(item.emoji, `Added ${item.name} (NT$${item.price})`);
+            renderMenu();
+            renderCart();
+        }
+
+        // Update Quantity (+/-)
+        function updateQuantity(itemId, delta) {
+            if (!cart[itemId]) return;
+            cart[itemId] += delta;
+            if (cart[itemId] <= 0) {
+                delete cart[itemId];
+                playChime("remove");
+            } else {
+                playChime(delta > 0 ? "add" : "remove");
+            }
+            renderMenu();
+            renderCart();
+        }
+
+        // Clear Entire Cart
+        function clearCart() {
+            cart = {};
+            playChime("remove");
+            showToast("🗑️", "Order cleared");
+            renderMenu();
+            renderCart();
+        }
+
+        // Render Live Order Cart Sidebar
+        function renderCart() {
+            const container = document.getElementById("cart-items-container");
+            const emptyState = document.getElementById("empty-cart-state");
+            const clearBtn = document.getElementById("btn-clear-cart");
+            const placeOrderBtn = document.getElementById("btn-place-order");
+            const countPill = document.getElementById("cart-count-pill");
+            const mobileBadge = document.getElementById("mobile-cart-badge");
+
+            const itemIds = Object.keys(cart).map(Number);
+            let totalCount = 0;
+            let subtotal = 0;
+
+            itemIds.forEach(id => {
+                const item = MENU_ITEMS.find(i => i.id === id);
+                const qty = cart[id];
+                totalCount += qty;
+                subtotal += item.price * qty;
+            });
+
+            const tax = Math.round(subtotal * 0.05);
+            const total = subtotal + tax;
+
+            countPill.textContent = `${totalCount} ${totalCount === 1 ? 'item' : 'items'}`;
+            mobileBadge.textContent = totalCount;
+
+            document.getElementById("summary-subtotal").textContent = `NT$${subtotal}`;
+            document.getElementById("summary-tax").textContent = `NT$${tax}`;
+            document.getElementById("summary-total").textContent = `NT$${total}`;
+
+            if (itemIds.length === 0) {
+                clearBtn.classList.add("hidden");
+                placeOrderBtn.disabled = true;
+                container.innerHTML = `
+                    <div id="empty-cart-state" class="my-auto py-8 text-center flex flex-col items-center justify-center text-slate-400">
+                        <div class="w-16 h-16 rounded-full bg-rosy-50 flex items-center justify-center text-3xl mb-3">
+                            🛒
+                        </div>
+                        <p class="font-bold text-slate-600 text-sm">Your tray is empty</p>
+                        <p class="text-xs text-slate-400 mt-1 max-w-[200px]">Tap any delicious item on the left to add it to your order.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            clearBtn.classList.remove("hidden");
+            placeOrderBtn.disabled = false;
+
+            container.innerHTML = itemIds.map(id => {
+                const item = MENU_ITEMS.find(i => i.id === id);
+                const qty = cart[id];
+                const lineTotal = item.price * qty;
+
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-rosy-50/60 border border-rosy-100 p-2.5 rounded-2xl animate-pop">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-white border border-rosy-100 flex items-center justify-center p-1 shrink-0">
+                                <img src="${item.image}" alt="${item.name}" onerror="handleImageError(this, '${item.emoji}')" class="max-h-full max-w-full object-contain" />
+                            </div>
+                            <div class="truncate">
+                                <div class="font-bold text-sm text-slate-800 truncate capitalize">${item.name}</div>
+                                <div class="text-xs font-semibold text-rosy-600">NT$${lineTotal}</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="w-7 h-7 rounded-xl bg-white border border-rosy-200 hover:bg-rosy-100 text-rosy-700 font-bold text-sm flex items-center justify-center transition">
+                                −
+                            </button>
+                            <span class="w-5 text-center font-extrabold text-xs text-slate-800">${qty}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="w-7 h-7 rounded-xl bg-rosy-500 hover:bg-rosy-600 text-white font-bold text-sm flex items-center justify-center transition">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Place Order, Open Receipt Modal, and Speak "Here you are."
+        function placeOrder() {
+            const itemIds = Object.keys(cart).map(Number);
+            if (itemIds.length === 0) return;
+
+            playChime("order");
+            speakAmerican("Here you are. Thank you for ordering at Rosy's Restaurant!", 0.92);
+            orderCounter += 1;
+
+            let subtotal = 0;
+            const receiptItemsHtml = itemIds.map(id => {
+                const item = MENU_ITEMS.find(i => i.id === id);
+                const qty = cart[id];
+                const lineTotal = item.price * qty;
+                subtotal += lineTotal;
+
+                return `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-rosy-600">${qty}×</span>
+                            <span class="font-medium text-slate-700 capitalize">${item.name}</span>
+                        </div>
+                        <span class="font-semibold text-slate-800">NT$${lineTotal}</span>
+                    </div>
+                `;
+            }).join("");
+
+            const tax = Math.round(subtotal * 0.05);
+            const total = subtotal + tax;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            document.getElementById("receipt-order-num").textContent = `#${orderCounter}`;
+            document.getElementById("receipt-badge-mode").textContent = diningMode;
+            document.getElementById("receipt-badge-payment").textContent = paymentMethod;
+            document.getElementById("receipt-mode").textContent = diningMode;
+            document.getElementById("receipt-payment").textContent = paymentMethod;
+            document.getElementById("receipt-time").textContent = timeStr;
+            document.getElementById("receipt-items").innerHTML = receiptItemsHtml;
+            document.getElementById("receipt-subtotal").textContent = `NT$${subtotal}`;
+            document.getElementById("receipt-tax").textContent = `NT$${tax}`;
+            document.getElementById("receipt-total").textContent = `NT$${total}`;
+
+            const modal = document.getElementById("receipt-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        // Start New Order after Checkout & Re-open "For Here or To Go?" Welcome Screen
+        function startNewOrder() {
+            cart = {};
+            const modal = document.getElementById("receipt-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            renderMenu();
+            renderCart();
+
+            const welcomeOverlay = document.getElementById("welcome-overlay");
+            welcomeOverlay.classList.remove("hidden");
+        }
+
+        // Toast Feedback Helper
+        function showToast(icon, text) {
+            const banner = document.getElementById("toast-banner");
+            document.getElementById("toast-icon").textContent = icon;
+            document.getElementById("toast-text").textContent = text;
+
+            banner.classList.remove("opacity-0", "translate-y-3");
+            banner.classList.add("opacity-100", "translate-y-0");
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add("opacity-0", "translate-y-3");
+                banner.classList.remove("opacity-100", "translate-y-0");
+            }, 1800);
+        }
+
+        // Smooth scroll to Cart on mobile devices
+        function scrollToCart() {
+            document.getElementById("cart-section").scrollIntoView({ behavior: "smooth" });
+        }
+
+        // Initialize Kiosk on Load
+        window.addEventListener("DOMContentLoaded", () => {
+            renderMenu();
+            renderCart();
+        });
+    </script>
+</body>
+</html>
